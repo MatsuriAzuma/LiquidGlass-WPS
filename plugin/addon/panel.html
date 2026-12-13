@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设置液态玻璃</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin:0; padding:12px 14px 40px; font:12.5px/1.5 "Microsoft YaHei","Segoe UI",sans-serif;
+         background:#f3f3f3; color:#1f1f1f; }
+  @media (prefers-color-scheme: dark) { body{background:#262626;color:#e8e8e8} .card{background:#333;border-color:#444} }
+  h1 { font-size:14px; margin:0 0 10px; font-weight:600; }
+  h2 { font-size:11px; margin:14px 0 6px; color:#8a8a8a; font-weight:600; letter-spacing:.06em; }
+  .card { background:#fff; border:1px solid #e2e2e2; border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .row { margin:7px 0; }
+  .row .lab { display:flex; justify-content:space-between; font-size:12px; color:#4a4a50; margin-bottom:3px; }
+  .row .lab b { font-weight:600; color:#666; font-variant-numeric: tabular-nums; }
+  input[type=range] { width:100%; height:3px; -webkit-appearance:none; background:#e2e2e8; border-radius:2px; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%;
+    background:#fff; border:.5px solid rgba(0,0,0,.15); box-shadow:0 1px 3px rgba(0,0,0,.22); }
+  select { width:100%; padding:6px 8px; border-radius:8px; border:1px solid #ddd; background:#fff; font:inherit; }
+  button { width:100%; padding:9px 12px; border-radius:9px; border:0; background:#2b6cf6; color:#fff; font-size:13px; margin-top:8px; }
+  button.ghost { background:transparent; border:1px solid #ccc; color:inherit; }
+  .muted { color:#8a8a8a; font-size:11.5px; }
+  .bad { color:#d33; }
+</style>
+</head>
+<body>
+  <h1>设置液态玻璃</h1>
+  <div class="card">
+    <div class="muted" id="who">检查环境…</div>
+  </div>
+
+  <div class="card">
+    <select id="preset"></select>
+  </div>
+
+  <div id="sections"></div>
+
+  <button id="apply">应用</button>
+  <button id="close" class="ghost">关闭面板</button>
+  <p class="muted" id="status"></p>
+
+<script>
+/* load the renderer fresh every time so code changes need no WPS restart */
+(function () {
+  var v = "?v=" + Date.now();
+  var ext = (function () {
+    var baked = "__LG_APP__";
+    if (baked.indexOf("LG_APP") < 0 && baked.indexOf("file:") === 0) return baked;
+    var m = /^(file:\/\/\/.*?)\/kingsoft\/wps\/jsaddons\//i.exec(String(location.href));
+    return m ? (m[1] + "/LiquidGlass/app/") : null;
+  })();
+  if (!ext) { document.getElementById("status").textContent = "无法定位程序目录，请重新运行安装脚本。"; return; }
+  var files = [ext + "glass.js" + v, ext + "pipeline.js" + v];
+  var left = files.length;
+  files.forEach(function (src) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = function () { if (--left === 0) window.__lgBoot && window.__lgBoot(); };
+    s.onerror = function () { document.getElementById("status").textContent = "脚本加载失败：" + src; };
+    document.head.appendChild(s);
+  });
+})();
+</script>
+<script>
+window.__lgBoot = function () {
+var PRESETS = {
+  "标准玻璃": { r:36, corner:4,   bezel:22, thickness:54,  ior:1.52, blur:0,  edgeBend:.82,  dispersion:.22, tint:.04, spec:1.25, shadow:.36, shadowY:12, inner:.10, grain:0,   opacity:1, tintColor:[1,1,1],        edgeAngle:1.25, refract:.95, mag:.025, dispDepth:.18, glowWidth:3.4 },
+  "磨砂玻璃": { r:28, corner:4,   bezel:16, thickness:28,  ior:1.38, blur:34, edgeBend:.45,  dispersion:.08, tint:.20, spec:.75,  shadow:.34, shadowY:10, inner:.25, grain:.32, opacity:1, tintColor:[1,1,1],        edgeAngle:1.40, refract:.38, mag:.008, dispDepth:.15, glowWidth:3.6 },
+  "水晶高透": { r:40, corner:5,   bezel:38, thickness:88,  ior:1.68, blur:0,  edgeBend:1.15, dispersion:.95, tint:0,   spec:1.55, shadow:.44, shadowY:16, inner:.12, grain:0,   opacity:1, tintColor:[1,1,1],        edgeAngle:1.05, refract:1.35, mag:.055, dispDepth:.52, glowWidth:2.4 },
+  "烟熏深色": { r:34, corner:4,   bezel:22, thickness:52,  ior:1.50, blur:12, edgeBend:.78,  dispersion:.20, tint:.46, spec:1.15, shadow:.52, shadowY:14, inner:.28, grain:.08, opacity:1, tintColor:[.07,.09,.14],  edgeAngle:1.25, refract:.85, mag:.020, dispDepth:.20, glowWidth:3.2 },
+  "胶囊按钮": { r:999, corner:2,  bezel:16, thickness:42,  ior:1.50, blur:2,  edgeBend:.75,  dispersion:.18, tint:.08, spec:1.35, shadow:.32, shadowY:8,  inner:.10, grain:0,   opacity:1, tintColor:[1,1,1],        edgeAngle:1.30, refract:.82, mag:.020, dispDepth:.16, glowWidth:3.0 },
+  "白雾面板": { r:30, corner:4,   bezel:14, thickness:22,  ior:1.32, blur:28, edgeBend:.35,  dispersion:0,   tint:.52, spec:.65,  shadow:.26, shadowY:10, inner:.15, grain:.14, opacity:1, tintColor:[1,1,1],        edgeAngle:1.50, refract:.25, mag:0,    dispDepth:.10, glowWidth:3.8 },
+  "冰晶":     { r:42, corner:5.5, bezel:32, thickness:72,  ior:1.60, blur:2,  edgeBend:1.00, dispersion:.82, tint:.24, spec:1.50, shadow:.42, shadowY:14, inner:.16, grain:.22, opacity:1, tintColor:[.48,.82,1],    edgeAngle:1.10, refract:1.15, mag:.040, dispDepth:.48, glowWidth:2.5, grainScale:2.2 },
+  "液态金属": { r:32, corner:4.5, bezel:34, thickness:78,  ior:1.65, blur:0,  edgeBend:1.15, dispersion:.12, tint:.54, spec:1.95, shadow:.52, shadowY:16, inner:.38, grain:.04, opacity:1, tintColor:[.70,.75,.82],  edgeAngle:1.00, refract:1.40, mag:.075, dispDepth:.15, glowWidth:2.1 },
+  "玻璃砖":   { r:24, corner:3.4, bezel:52, thickness:104, ior:1.58, blur:14, edgeBend:1.15, dispersion:.35, tint:.12, spec:1.05, shadow:.56, shadowY:18, inner:.68, grain:.52, opacity:1, tintColor:[.86,.96,.94], edgeAngle:.88,  refract:1.18, mag:.030, dispDepth:.35, glowWidth:2.6, grainAngle:90, grainScale:2.8 }
+};
+
+var SECTIONS = [
+  { title: "边缘与透明", items: [
+    { k:"bezel",      label:"弧边宽度", min:0,   max:70,  step:1,   scale:1,    unit:"px" },
+    { k:"refractPct", label:"折射力度", min:0,   max:100, step:1,   unit:"%" },
+    { k:"thickness",  label:"玻璃厚度", min:0,   max:160, step:1 },
+    { k:"mag",        label:"画面缩放", min:-60, max:80,  step:1,   scale:0.001, unit:"%" },
+    { k:"blur",       label:"背景模糊", min:0,   max:60,  step:1,   unit:"px" },
+    { k:"dispersion", label:"彩虹色边", min:0,   max:150, step:1,   scale:0.01,  unit:"%" },
+    { k:"dispDepth",  label:"色边范围", min:0,   max:100, step:1,   scale:0.01,  unit:"%" }
+  ]},
+  { title: "表面与光泽", items: [
+    { k:"edgeAngle",  label:"边缘弧度", min:50,  max:300, step:1,   scale:0.01,  unit:"%" },
+    { k:"tint",       label:"着色浓度", min:0,   max:100, step:1,   scale:0.01,  unit:"%" },
+    { k:"spec",       label:"边缘亮光", min:0,   max:200, step:1,   scale:0.01,  unit:"%" },
+    { k:"glowWidth",  label:"亮边细度", min:10,  max:60,  step:1,   scale:0.1 },
+    { k:"grain",      label:"磨砂颗粒", min:0,   max:100, step:1,   scale:0.01,  unit:"%" },
+    { k:"grainScale", label:"纹理粗细", min:50,  max:600, step:1,   scale:0.01,  unit:"%" }
+  ]},
+  { title: "光影", items: [
+    { k:"shadow",     label:"投影浓度", min:0,   max:100, step:1,   scale:0.01,  unit:"%" },
+    { k:"inner",      label:"内阴影",   min:0,   max:100, step:1,   scale:0.01,  unit:"%" }
+  ]}
+];
+
+var cur = {};
+function $(id){ return document.getElementById(id); }
+
+function refractToPct(v){ return Math.round(100 * Math.pow(Math.max(0, Math.min(2, v)) / 2, 1/1.85)); }
+function pctToRefract(p){ var t = Math.max(0, Math.min(1, p/100)); return 2 * Math.pow(t, 1.85); }
+
+function loadFrom(presetName){
+  var p = PRESETS[presetName] || PRESETS["标准玻璃"];
+  cur = {};
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      if (it.k === "refractPct") cur[it.k] = refractToPct(p.refract === undefined ? 1 : p.refract);
+      else if (it.scale) cur[it.k] = Math.round(p[it.k] / it.scale);
+      else cur[it.k] = Math.round(p[it.k]);
+    });
+  });
+  cur.__base = p;
+  renderSliders();
+}
+
+function renderSliders(){
+  var host = $("sections");
+  host.innerHTML = "";
+  SECTIONS.forEach(function(sec){
+    var box = document.createElement("div");
+    box.className = "card";
+    var h = document.createElement("h2"); h.textContent = sec.title; box.appendChild(h);
+    sec.items.forEach(function(it){
+      var row = document.createElement("div"); row.className = "row";
+      var lab = document.createElement("div"); lab.className = "lab";
+      var t = document.createElement("span"); t.textContent = it.label;
+      var b = document.createElement("b"); b.textContent = cur[it.k] + (it.unit || "");
+      lab.appendChild(t); lab.appendChild(b);
+      var inp = document.createElement("input");
+      inp.type = "range"; inp.min = it.min; inp.max = it.max; inp.step = it.step; inp.value = cur[it.k];
+      inp.oninput = function(){
+        cur[it.k] = parseFloat(inp.value);
+        b.textContent = cur[it.k] + (it.unit || "");
+      };
+      row.appendChild(lab); row.appendChild(inp); box.appendChild(row);
+    });
+    host.appendChild(box);
+  });
+}
+
+function buildParams(){
+  var p = {};
+  for (var k in cur.__base) p[k] = cur.__base[k];
+  p.tintColor = (cur.__base.tintColor || [1,1,1]).slice();
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      if (it.k === "refractPct") p.refract = pctToRefract(cur[it.k]);
+      else if (it.scale) p[it.k] = cur[it.k] * it.scale;
+      else p[it.k] = cur[it.k];
+    });
+  });
+  return p;
+}
+
+function init(){
+  var sel = $("preset");
+  Object.keys(PRESETS).forEach(function(n){
+    var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o);
+  });
+  sel.value = "标准玻璃";
+  sel.onchange = function(){ loadFrom(sel.value); };
+  loadFrom("标准玻璃");
+
+  var hasWps = (typeof wps !== "undefined");
+  $("who").textContent = hasWps ? "已连上 WPS，选中形状后可直接应用。" : "这个面板拿不到 WPS 接口（只能调参数）。";
+  $("who").className = hasWps ? "muted" : "muted bad";
+
+  $("apply").onclick = function(){
+    if (!hasWps || !window.LGPipeline) { $("status").textContent = "面板没有 WPS 接口，无法应用。"; return; }
+    $("status").textContent = "处理中…";
+    try {
+      var pp = buildParams();
+      pp.__preset = $("preset").value;
+      LGPipeline.apply(pp, function(err, info){
+        $("status").textContent = err ? ("失败：" + err) : ("完成 " + info.w + "×" + info.h + " · " + info.ms + " ms");
+      });
+    } catch (e) { $("status").textContent = "出错：" + e; }
+  };
+  $("close").onclick = function(){ try { window.close(); } catch(e){} };
+}
+
+init();
+};
+</script>
+</body>
+</html>
+
+
+

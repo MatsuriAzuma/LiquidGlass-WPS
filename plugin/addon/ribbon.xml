@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddInLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="LGTab" label="液态玻璃">
+        <group id="LGGroupMain" label="玻璃">
+          <button id="LGApply" label="应用玻璃" size="large" imageMso="FormatPainter"
+                  onAction="OnApply" screentip="应用玻璃"
+                  supertip="把选中的形状渲染成液态玻璃。"/>
+          <button id="LGRemove" label="移除玻璃" size="large" imageMso="ClearFormatting"
+                  onAction="OnRemove" screentip="移除玻璃"
+                  supertip="删除玻璃图，并恢复形状原来的填充与线条。"/>
+          <button id="LGPanel" label="参数面板" size="large" imageMso="PropertySheet"
+                  onAction="OnPanel" screentip="参数面板"
+                  supertip="打开右侧参数面板，微调边缘、光泽与颜色。"/>
+        </group>
+        <group id="LGGroupPreset" label="预设">
+          <menu id="LGMat" label="样式预设" size="large" imageMso="ThemeColorsGallery"
+                screentip="样式预设" supertip="9 种材质，选择后立即重新渲染。">
+            <button id="lg_mat_0" label="标准玻璃" onAction="OnPreset"/>
+            <button id="lg_mat_1" label="磨砂玻璃" onAction="OnPreset"/>
+            <button id="lg_mat_2" label="水晶高透" onAction="OnPreset"/>
+            <button id="lg_mat_3" label="烟熏深色" onAction="OnPreset"/>
+            <button id="lg_mat_4" label="胶囊按钮" onAction="OnPreset"/>
+            <button id="lg_mat_5" label="白雾面板" onAction="OnPreset"/>
+            <button id="lg_mat_6" label="冰晶" onAction="OnPreset"/>
+            <button id="lg_mat_7" label="液态金属" onAction="OnPreset"/>
+            <button id="lg_mat_8" label="玻璃砖" onAction="OnPreset"/>
+          </menu>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
