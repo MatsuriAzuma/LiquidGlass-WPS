@@ -79,7 +79,7 @@ git clone <repo>
 #   plugin\app\*    -> %APPDATA%\LiquidGlass\app\
 #   plugin\addon\*  -> %APPDATA%\kingsoft\wps\jsaddons\LiquidGlass_1.0.0\
 
-# 打包独立发行版（生成 dist\LiquidGlass-WPS-v1.0.0.zip）
+# 打包发行版（输出到仓库同级的 LiquidGlass-WPS-release\，仓库目录保持干净）
 powershell -ExecutionPolicy RemoteSigned -File tools\build-dist.ps1 -Version 1.0.0
 ```
 
@@ -99,7 +99,7 @@ plugin/addon/               加载项外壳（写入 %APPDATA%\kingsoft\wps\jsad
   panel.html                右侧参数面板
   ribbon.xml                功能区定义（4 个按钮 + 样式预设菜单）
   js/main.js                引导脚本
-tools/build-dist.ps1        发行包打包脚本
+tools/build-dist.ps1        打包脚本（产物写在仓库外）
 docs/images/                README 配图（hero / presets / panel / ribbon）
 安装液态玻璃插件.bat        源码目录安装入口
 卸载液态玻璃插件.bat        源码目录卸载入口
